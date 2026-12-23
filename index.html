@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>E-LOOP follow-up register</title>
+<meta name="claude:search" content="A demonstration patient register for primary health care. Register a fictional patient, record screening results, refer, and track follow-up until the loop is closed.">
+<style>
+:root{box-sizing:border-box;color-scheme:light;--bg:#eef4f2;--card:#fff;--ink:#12302b;--mute:#557069;--line:#c5d6d1;--main:#0b6e5f;--on:#fff;--red:#a32424;--amb:#855400;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0d1a18;--card:#152724;--ink:#e3f0ec;--mute:#9bb5ae;--line:#2d4641;--main:#5cc7b0;--on:#06231e;--red:#ff8f8f;--amb:#f0b95a}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0d1a18;--card:#152724;--ink:#e3f0ec;--mute:#9bb5ae;--line:#2d4641;--main:#5cc7b0;--on:#06231e;--red:#ff8f8f;--amb:#f0b95a}
+*,*:before,*:after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:40rem;margin:auto;padding:1rem}
+h1{margin:0;font-size:1.8rem}h2{font-size:1.15rem;margin:1.5rem 0 .5rem}
+p{margin:.3rem 0}.m{color:var(--mute);font-size:.9rem}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1rem;margin:.6rem 0}
+label{display:block;margin:.6rem 0 0;font-size:.9rem}
+input,select{width:100%;font:inherit;padding:.55rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+input[type=checkbox]{width:auto;margin-right:.5rem}
+button{font:inherit;padding:.6rem 1rem;border:0;border-radius:6px;background:var(--main);color:var(--on);margin:.8rem .4rem 0 0;cursor:pointer}
+.u{color:var(--red);font-weight:600}.a{color:var(--amb);font-weight:600}
+li{margin:.2rem 0}
+</style>
+</head>
+<body>
+<main>
+<h1>E-LOOP</h1>
+<p class="m">Demonstration only. Use fictional patients. Thresholds are examples, not a clinical protocol.</p>
+<div id="act"></div>
+<h2>Patients</h2>
+<div id="list"></div>
+</main>
+<script>
+var P=[],cur=null;
+try{P=JSON.parse(localStorage.getItem('eloop'))||[]}catch(e){}
+function save(){try{localStorage.setItem('eloop',JSON.stringify(P))}catch(e){}}
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+function field(i,t,type){return '<label>'+t+'<input id="'+i+'" type="'+(type||'number')+'" step="any"></label>'}
+function check(i,t){return '<label><input type="checkbox" id="'+i+'">'+t+'</label>'}
+function btn(t,f){return '<button onclick="'+f+'">'+t+'</button>'}
+function log(p,t){p.log.push(new Date().toLocaleDateString('en-GB')+': '+t)}
+
+function show(){
+ var p=P[cur],h;
+ if(!p){
+  h='<div class="box"><h2>Register a patient</h2>'+field('nm','Name (fictional)','text')+field('age','Age')+
+  '<label>Facility<select id="fac"><option>Community clinic</option><option>Union health centre</option><option>Upazila Health Complex</option></select></label>'+btn('Register patient','reg()')+'<p id="err" class="u" role="alert"></p></div>';
+ } else {
+  h='<div class="box"><h2>'+esc(p.name)+', '+esc(p.age)+' years</h2><p class="m">EL-'+(cur+1)+', '+p.fac+'</p><p><b>Next step:</b> '+p.status+'</p>';
+  if(p.status==='Screening'){
+   h+=field('sbp','Systolic blood pressure (mmHg)')+field('dbp','Diastolic blood pressure (mmHg)')+field('glu','Random blood glucose (mmol/L)')+
+   (p.fac!=='Community clinic'?field('hb','Haemoglobin (g/dL), if done'):'')+
+   check('preg','Pregnant')+check('pro','Urine protein positive')+check('dan','Danger signs present')+btn('Save results','screen()');
+  }
+  if(p.status==='Clinical assessment') h+=btn('Manage here','manage()')+btn('Refer higher','refer()');
+  if(p.status==='Referral pending') h+=field('out','Outcome at receiving facility','text')+btn('Record outcome','outcome()');
+  if(p.status==='Follow-up due'||p.status==='Outreach needed') h+='<p>Due '+p.due+'</p>'+btn('Patient attended','attend(true)')+btn('Missed follow-up','attend(false)');
+  h+='<p id="err" class="u" role="alert"></p><h2>History</h2><ul>'+p.log.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>'+btn('Register another','pick(-1)')+'</div>';
+ }
+ $('act').innerHTML=h;
+ $('list').innerHTML=P.length?P.map(function(p,i){return '<div class="box"><b>'+esc(p.name)+'</b><p class="'+(p.level==='Urgent'?'u':p.level==='Abnormal'?'a':'m')+'">'+(p.level||'Not screened')+': '+p.status+'</p>'+btn('Open record','pick('+i+')')+'</div>'}).join(''):'<p class="m">No patients yet. Register one above.</p>';
+}
+function pick(i){cur=i;show();scrollTo(0,0)}
+function reg(){
+ var n=$('nm').value.trim(),a=$('age').value;
+ if(!n||a===''){$('err').textContent='Enter a name and age.';return}
+ P.push({name:n,age:a,fac:$('fac').value,status:'Screening',log:[]});cur=P.length-1;log(P[cur],'Registered');save();show();
+}
+function follow(p,days){var d=new Date();d.setDate(d.getDate()+days);p.due=d.toLocaleDateString('en-GB');p.status='Follow-up due'}
+function screen(){
+ var p=P[cur],s=+$('sbp').value,d=+$('dbp').value,g=+$('glu').value,hb=$('hb')?+$('hb').value:0;
+ var preg=$('preg').checked,pro=$('pro').checked,dan=$('dan').checked;
+ if(!dan&&(!s||!d)){$('err').textContent='Enter both blood pressure values, or mark danger signs.';return}
+ var urgent=dan||s>=180||d>=110||(g&&(g<3.9||g>=16.7))||(preg&&(s>=160||d>=110||((s>=140||d>=90)&&pro)));
+ var abn=s>=140||d>=90||g>=11.1||pro||(hb&&hb<11);
+ p.level=urgent?'Urgent':abn?'Abnormal':'Normal';
+ log(p,'Screened ('+p.level+'): BP '+(s||'-')+'/'+(d||'-')+', glucose '+(g||'-')+(hb?', Hb '+hb:'')+(preg?', pregnant':'')+(pro?', urine protein positive':'')+(dan?', danger signs':''));
+ if(urgent){p.status='Referral pending';log(p,'Immediate referral')}
+ else if(abn)p.status='Clinical assessment';
+ else{log(p,'Health education given');follow(p,180)}
+ save();show();
+}
+function manage(){var p=P[cur];log(p,'Initial management at this facility');follow(p,14);save();show()}
+function refer(){var p=P[cur];p.status='Referral pending';log(p,'Referred to higher facility');save();show()}
+function outcome(){var p=P[cur],o=$('out').value.trim();if(!o){$('err').textContent='Enter the outcome.';return}log(p,'Referral completed: '+o);follow(p,14);save();show()}
+function attend(yes){var p=P[cur];
+ if(yes){log(p,'Attended follow-up, reassess');p.status='Screening'}
+ else{log(p,'Missed follow-up, community health worker to contact');p.status='Outreach needed'}
+ save();show();
+}
+cur=-1;show();
+</script>
+</body>
+</html>
