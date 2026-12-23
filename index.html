@@ -49,16 +49,18 @@ function show(){
   h='<div class="box"><h2>Register a patient</h2>'+field('nm','Name (fictional)','text')+field('age','Age')+
   '<label>Facility<select id="fac"><option>Community clinic</option><option>Union health centre</option><option>Upazila Health Complex</option></select></label>'+btn('Register patient','reg()')+'<p id="err" class="u" role="alert"></p></div>';
  } else {
-  h='<div class="box"><h2>'+esc(p.name)+', '+esc(p.age)+' years</h2><p class="m">EL-'+(cur+1)+', '+p.fac+'</p><p><b>Next step:</b> '+p.status+'</p>';
+  h='<div class="box"><h2>'+esc(p.name)+', '+esc(p.age)+' years</h2><p class="m">EL-'+p.id+', '+p.fac+'</p><p><b>Next step:</b> '+p.status+'</p>';
   if(p.status==='Screening'){
    h+=field('sbp','Systolic blood pressure (mmHg)')+field('dbp','Diastolic blood pressure (mmHg)')+field('glu','Random blood glucose (mmol/L)')+
    (p.fac!=='Community clinic'?field('hb','Haemoglobin (g/dL), if done'):'')+
    check('preg','Pregnant')+check('pro','Urine protein positive')+check('dan','Danger signs present')+btn('Save results','screen()');
   }
-  if(p.status==='Clinical assessment') h+=btn('Manage here','manage()')+btn('Refer higher','refer()');
+  if(p.status==='Clinical assessment') h+=btn('Manage here','manage()');
+  if(p.status==='Clinical assessment'||p.status==='Urgent referral') h+='<label>Referral centre<select id="ref">'+opts(p)+'</select></label>'+btn('Refer','refer()');
+  if(p.status==='Referral pending'&&p.ref) h+='<p>Referred to '+esc(p.ref)+'</p>';
   if(p.status==='Referral pending') h+=field('out','Outcome at receiving facility','text')+btn('Record outcome','outcome()');
   if(p.status==='Follow-up due'||p.status==='Outreach needed') h+='<p>Due '+p.due+'</p>'+btn('Patient attended','attend(true)')+btn('Missed follow-up','attend(false)');
-  h+='<p id="err" class="u" role="alert"></p><h2>History</h2><ul>'+p.log.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>'+btn('Register another','pick(-1)')+'</div>';
+  h+='<p id="err" class="u" role="alert"></p><h2>History</h2><ul>'+p.log.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>'+btn('Register another','pick(-1)')+btn('Delete record','ask()')+'<div id="del"></div></div>';
  }
  $('act').innerHTML=h;
  $('list').innerHTML=P.length?P.map(function(p,i){return '<div class="box"><b>'+esc(p.name)+'</b><p class="'+(p.level==='Urgent'?'u':p.level==='Abnormal'?'a':'m')+'">'+(p.level||'Not screened')+': '+p.status+'</p>'+btn('Open record','pick('+i+')')+'</div>'}).join(''):'<p class="m">No patients yet. Register one above.</p>';
@@ -67,7 +69,7 @@ function pick(i){cur=i;show();scrollTo(0,0)}
 function reg(){
  var n=$('nm').value.trim(),a=$('age').value;
  if(!n||a===''){$('err').textContent='Enter a name and age.';return}
- P.push({name:n,age:a,fac:$('fac').value,status:'Screening',log:[]});cur=P.length-1;log(P[cur],'Registered');save();show();
+ P.push({id:P.reduce(function(m,x){return Math.max(m,x.id)},0)+1,name:n,age:a,fac:$('fac').value,status:'Screening',log:[]});cur=P.length-1;log(P[cur],'Registered');save();show();
 }
 function follow(p,days){var d=new Date();d.setDate(d.getDate()+days);p.due=d.toLocaleDateString('en-GB');p.status='Follow-up due'}
 function screen(){
@@ -78,19 +80,24 @@ function screen(){
  var abn=s>=140||d>=90||g>=11.1||pro||(hb&&hb<11);
  p.level=urgent?'Urgent':abn?'Abnormal':'Normal';
  log(p,'Screened ('+p.level+'): BP '+(s||'-')+'/'+(d||'-')+', glucose '+(g||'-')+(hb?', Hb '+hb:'')+(preg?', pregnant':'')+(pro?', urine protein positive':'')+(dan?', danger signs':''));
- if(urgent){p.status='Referral pending';log(p,'Immediate referral')}
+ if(urgent){p.status='Urgent referral';log(p,'Immediate referral needed')}
  else if(abn)p.status='Clinical assessment';
  else{log(p,'Health education given');follow(p,180)}
  save();show();
 }
 function manage(){var p=P[cur];log(p,'Initial management at this facility');follow(p,14);save();show()}
-function refer(){var p=P[cur];p.status='Referral pending';log(p,'Referred to higher facility');save();show()}
+function refer(){var p=P[cur];p.ref=$('ref').value;p.status='Referral pending';log(p,'Referred to '+p.ref);save();show()}
+function opts(){var R='Dhaka|Sir Salimullah|Shaheed Suhrawardy|Mugda|Shaheed Tajuddin Ahmad|Faridpur|Gopalganj|Manikganj|Tangail|Shahid Syed Nazrul Islam|Chattogram|Cumilla|Cox\'s Bazar|Noakhali|Rangamati|Chandpur|Rajshahi|Shaheed Ziaur Rahman|Pabna|Sirajganj|Naogaon|Khulna|Jashore|Kushtia|Satkhira|Magura|Rangpur|Dinajpur|Nilphamari|Mymensingh|Jamalpur|Netrokona|Sylhet MAG Osmani|Sunamganj|Habiganj|Sher-e-Bangla|Patuakhali'.split('|');
+ return R.map(function(x){return '<option>'+x+' Medical College</option>'}).join('')}
+function ask(){$('del').innerHTML='<p class="u">Delete this record permanently?</p>'+btn('Yes, delete','removeRec()')+btn('Cancel','show()')}
+function removeRec(){P.splice(cur,1);cur=-1;save();show()}
 function outcome(){var p=P[cur],o=$('out').value.trim();if(!o){$('err').textContent='Enter the outcome.';return}log(p,'Referral completed: '+o);follow(p,14);save();show()}
 function attend(yes){var p=P[cur];
  if(yes){log(p,'Attended follow-up, reassess');p.status='Screening'}
  else{log(p,'Missed follow-up, community health worker to contact');p.status='Outreach needed'}
  save();show();
 }
+P.forEach(function(p,i){p.id=p.id||i+1});
 cur=-1;show();
 </script>
 </body>
