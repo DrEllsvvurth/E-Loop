@@ -3,74 +3,158 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>E-LOOP follow-up register</title>
-<meta name="claude:search" content="A demonstration patient register for primary health care. Register a fictional patient, record screening results, refer, and track follow-up until the loop is closed.">
+<title>E-LOOP</title>
 <style>
-:root{box-sizing:border-box;color-scheme:light;--bg:#eef4f2;--card:#fff;--ink:#12302b;--mute:#557069;--line:#c5d6d1;--main:#0b6e5f;--on:#fff;--red:#a32424;--amb:#855400;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0d1a18;--card:#152724;--ink:#e3f0ec;--mute:#9bb5ae;--line:#2d4641;--main:#5cc7b0;--on:#06231e;--red:#ff8f8f;--amb:#f0b95a}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#0d1a18;--card:#152724;--ink:#e3f0ec;--mute:#9bb5ae;--line:#2d4641;--main:#5cc7b0;--on:#06231e;--red:#ff8f8f;--amb:#f0b95a}
+:root{box-sizing:border-box;color-scheme:dark;--bg:#0b1014;--ink:#e9edef;--mute:#8d979d;--line:#222b30;--soft:#1f272b;--red:#ff6b72;--amb:#ffc85a;--main:#0e8fb0;--on:#fff;--grad:linear-gradient(45deg,#1e3a8a,#0e7490);padding-top:env(safe-area-inset-top,0px)}
+:root[data-mode=light]{color-scheme:light;--bg:#fff;--ink:#111b21;--mute:#667781;--line:#e4e7e9;--soft:#eff1f3;--red:#c4161c;--amb:#8a5300}
 *,*:before,*:after{box-sizing:inherit}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
-main{max-width:40rem;margin:auto;padding:1rem}
-h1{margin:0;font-size:1.8rem}h2{font-size:1.15rem;margin:1.5rem 0 .5rem}
-p{margin:.3rem 0}.m{color:var(--mute);font-size:.9rem}
-.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1rem;margin:.6rem 0}
-label{display:block;margin:.6rem 0 0;font-size:.9rem}
-input,select{width:100%;font:inherit;padding:.55rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.45 system-ui,sans-serif;overflow-x:hidden}
+main{max-width:600px;margin:auto;min-height:100vh;padding-bottom:calc(150px + env(safe-area-inset-bottom,0px));background:var(--bg)}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:2;background:var(--bg);display:flex;align-items:center;gap:8px;padding:12px 16px}
+button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:.55rem 1.1rem;margin:.6rem .4rem 0 0;background:var(--grad);color:var(--on);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ic{margin:0;padding:0;width:32px;height:32px;border-radius:50%;background:var(--soft);color:var(--mute);font:400 17px/32px system-ui}
+#home{margin:0;padding:0;background:none;color:var(--ink);font-size:1.6rem;font-weight:800;margin-right:auto}
+#home:active{filter:brightness(1.6)}
+.pad{padding:0 16px}
+label{display:block;margin-top:.7rem;font-size:.9rem}
+input,select{width:100%;font:inherit;padding:.75rem;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink)}
 input[type=checkbox]{width:auto;margin-right:.5rem}
-button{font:inherit;padding:.6rem 1rem;border:0;border-radius:6px;background:var(--main);color:var(--on);margin:.8rem .4rem 0 0;cursor:pointer}
-.u{color:var(--red);font-weight:600}.a{color:var(--amb);font-weight:600}
-li{margin:.2rem 0}
+#q{border-radius:99px;border:0;padding:.85rem 1.2rem}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 16px}
+.chips button{margin:0;white-space:nowrap;border-radius:99px;background:none;border:1px solid var(--line);color:var(--mute);padding:.35rem .9rem}
+.chips .on{background:var(--grad);color:var(--on)}
+.row{display:flex;gap:14px;align-items:center;width:100%;margin:0;padding:11px 16px;border-radius:0;background:none;color:var(--ink);text-align:left;font-weight:400}
+.av{flex:none;width:52px;height:52px;border-radius:50%;background:var(--grad);color:var(--on);display:grid;place-items:center;font-weight:700;font-size:20px}
+.grow{flex:1;min-width:0}.grow b{font-weight:600}.grow div{color:var(--mute);font-size:.88rem;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.row small{color:var(--mute);align-self:flex-start}
+.u{color:var(--red)!important;font-weight:600}.a{color:var(--amb)!important;font-weight:600}.m{color:var(--mute)}
+#nav{position:fixed;left:0;right:0;bottom:0;max-width:600px;margin:auto;display:flex;background:var(--bg);border-top:1px solid var(--line);padding:6px 0 calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+#nav button{flex:1;margin:0;padding:0;background:none;color:var(--ink);font-size:12px;font-weight:500}
+#nav span{display:block;width:56px;height:30px;margin:auto;border-radius:99px;font-size:19px;line-height:30px}
+#nav .on span{background:var(--soft);color:var(--ink)}#nav .on{font-weight:800}
+#fab{position:fixed;right:max(16px,calc(50% - 284px));bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:5;width:58px;height:58px;margin:0;padding:0;border-radius:18px;font-size:28px}
+.me{text-align:center;padding:10px 16px}.me .av{width:110px;height:110px;margin:auto;font-size:44px}
+.set,.set *{font-size:16px}.set p{margin:1rem 0 0;color:var(--mute)}
+.sw{width:44px;height:44px;padding:0;border-radius:50%}
+#hue{-webkit-appearance:none;appearance:none;height:14px;padding:0;border:0;background:linear-gradient(90deg,red,#ff0,lime,cyan,blue,magenta,red)}
+#hue::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;border:4px solid var(--main)}
+#login{position:fixed;inset:0;z-index:8;background:var(--bg);overflow:auto;padding:calc(4rem + env(safe-area-inset-top,0px)) 1.5rem 2rem;text-align:center}
+#toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:9;width:max-content;max-width:90%;padding:.6rem 1.1rem;border-radius:99px;background:var(--grad);color:var(--on);font-weight:700;opacity:0;pointer-events:none}
+.row{border-bottom:1px solid var(--line)}
+header{border-bottom:1px solid var(--line);gap:6px}
+.chips button{border-radius:8px;border:0;background:var(--soft);color:var(--ink)}
+.chips .on{background:var(--ink);color:var(--bg)}
+#fab{border-radius:50%}
+.stories{display:flex;gap:12px;overflow-x:auto;padding:12px 16px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.story{flex:none;width:68px;margin:0;padding:0;background:none;color:var(--ink);font-size:12px;font-weight:400;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.ring{display:grid;place-items:center;width:64px;height:64px;margin:0 auto 4px;border-radius:50%;background:var(--grad)}
+.ring span{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:var(--bg);color:var(--ink);font-size:22px;font-weight:700}
+#shade{position:fixed;inset:0;z-index:6;background:#000a;opacity:0;pointer-events:none;transition:opacity .3s}
+#side{position:fixed;top:0;bottom:0;left:0;width:min(78vw,320px);z-index:7;background:linear-gradient(160deg,var(--soft),var(--bg) 40%);transform:translateX(-102%);visibility:hidden;transition:transform .32s cubic-bezier(.32,.72,0,1),visibility .32s;display:flex;flex-direction:column;overflow:auto;padding:calc(2rem + env(safe-area-inset-top,0px)) 0 calc(1rem + env(safe-area-inset-bottom,0px));font-size:16px}
+body.open #side{transform:none;visibility:visible}
+body.open #shade{opacity:1;pointer-events:auto}
+#side h1{text-align:center;margin:1rem 0 2rem;font-size:40px}
+#side button{display:flex;gap:22px;margin:0;padding:15px 24px;border-radius:0;background:none;color:var(--ink);font-size:16px;font-weight:500;text-align:left}
+#side button.on{color:var(--main);font-weight:800}
+#side p{margin:auto 0 0;padding-top:1rem;text-align:center;color:var(--mute);font-size:13px}
 </style>
 </head>
 <body>
-<main>
-<h1>E-LOOP</h1>
-<p class="m">Demonstration only. Use fictional patients. Thresholds are examples, not a clinical protocol.</p>
-<div id="act"></div>
-<h2>Patients</h2>
-<div id="list"></div>
-</main>
+<main></main>
+<div id="shade" onclick="menu()"></div>
+<aside id="side"></aside>
+<button id="fab" onclick="go('new')" aria-label="New patient">+</button>
+<nav id="nav"></nav>
+<div id="toast" role="status"></div>
+<div id="login"><div style="max-width:22rem;margin:auto">
+<h1 style="color:var(--main)">E-LOOP</h1>
+<label>Your name<input id="who"></label><label>Password<input id="pw" type="password"></label>
+<button onclick="login()">Log in</button><button onclick="enter('')">Continue as guest</button>
+<p id="lerr" class="u" role="alert"></p><p class="m">New name? Your first password creates the account. Use fictional patients only.</p>
+</div></div>
 <script>
-var P=[],cur=null;
-try{P=JSON.parse(localStorage.getItem('eloop'))||[]}catch(e){}
-function save(){try{localStorage.setItem('eloop',JSON.stringify(P))}catch(e){}}
 function $(i){return document.getElementById(i)}
+function get(k,d){try{var v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}}
+function keep(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+var P=[],cur=-1,view='patients',tab='patients',filter='All',query='',user='',store='eloop';
+var light=get('eloop-mode')==='light',tone=get('eloop-color','0'),size=+get('eloop-scale',100),snd=get('eloop-sound')!=='off';
+var T=[['1e3a8a','0e7490','0e8fb0'],['833ab4','d62f68','d6336c'],['0f5f96','1a7fc4','1d9bf0'],['075e54','128c7e','17a589'],['0a3d91','1668d9','1877f2'],['7f0000','d00000','f03030'],['fffc00','ffd60a','a88f00','#111'],['00696e','c4003c','e0245e'],['004182','0a66c2','2b83d6'],['146c94','1c84b8','2aabee']];
+function I(n){return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="'+{home:'M3 11l9-8 9 8v10h-6v-6H9v6H3z',chat:'M4 4h16v13H9l-5 4zM8 9h8M8 13h5',clock:'M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3 2',hosp:'M5 21V4h14v17M3 21h18M12 7v6M9 10h6',user:'M12 4a4 4 0 100 8 4 4 0 000-8zM4 21c1-5 15-5 16 0',plus:'M12 5v14M5 12h14',sliders:'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4',info:'M12 3a9 9 0 100 18 9 9 0 000-18zM12 11v6M12 7v.01',out:'M10 4H4v16h6M9 12h11M16 8l4 4-4 4'}[n]+'"/></svg>'}
+var TABS={patients:[I('chat'),'Patients'],follow:[I('clock'),'Follow-ups'],ref:[I('hosp'),'Referrals'],you:[I('user'),'You']};
+function save(){keep(store,JSON.stringify(P))}
+function btn(t,f,c){return '<button'+(c?' class="'+c+'"':'')+' onclick="'+f+'">'+t+'</button>'}
 function field(i,t,type){return '<label>'+t+'<input id="'+i+'" type="'+(type||'number')+'" step="any"></label>'}
 function check(i,t){return '<label><input type="checkbox" id="'+i+'">'+t+'</label>'}
-function btn(t,f){return '<button onclick="'+f+'">'+t+'</button>'}
 function log(p,t){p.log.push(new Date().toLocaleDateString('en-GB')+': '+t)}
+function grad(t){return 'linear-gradient(45deg,#'+t[0]+',#'+t[1]+')'}
+function apply(){var r=document.documentElement,h=+tone.slice(1),c=tone.charAt(0)==='h',t=T[tone]||T[0];
+ r.setAttribute('data-mode',light?'light':'dark');r.style.fontSize=size+'%';
+ r.style.setProperty('--grad',c?'linear-gradient(45deg,hsl('+h+',75%,28%),hsl('+(h+40)+',75%,32%))':grad(t));
+ r.style.setProperty('--main',c?'hsl('+h+',75%,52%)':'#'+t[2]);r.style.setProperty('--on',(!c&&t[3])||'#fff')}
 
-function show(){
- var p=P[cur],h;
- if(!p){
-  h='<div class="box"><h2>Register a patient</h2>'+field('nm','Name (fictional)','text')+field('age','Age')+
-  '<label>Facility<select id="fac"><option>Community clinic</option><option>Union health centre</option><option>Upazila Health Complex</option></select></label>'+btn('Register patient','reg()')+'<p id="err" class="u" role="alert"></p></div>';
- } else {
-  h='<div class="box"><h2>'+esc(p.name)+', '+esc(p.age)+' years</h2><p class="m">EL-'+p.id+', '+p.fac+'</p><p><b>Next step:</b> '+p.status+'</p>';
-  if(p.status==='Screening'){
-   h+=field('sbp','Systolic blood pressure (mmHg)')+field('dbp','Diastolic blood pressure (mmHg)')+field('glu','Random blood glucose (mmol/L)')+
-   (p.fac!=='Community clinic'?field('hb','Haemoglobin (g/dL), if done'):'')+
-   check('preg','Pregnant')+check('pro','Urine protein positive')+check('dan','Danger signs present')+btn('Save results','screen()');
-  }
-  if(p.status==='Clinical assessment') h+=btn('Manage here','manage()');
-  if(p.status==='Clinical assessment'||p.status==='Urgent referral') h+='<label>Referral centre<select id="ref">'+opts(p)+'</select></label>'+btn('Refer','refer()');
-  if(p.status==='Referral pending'&&p.ref) h+='<p>Referred to '+esc(p.ref)+'</p>';
-  if(p.status==='Referral pending') h+=field('out','Outcome at receiving facility','text')+btn('Record outcome','outcome()');
-  if(p.status==='Follow-up due'||p.status==='Outreach needed') h+='<p>Due '+p.due+'</p>'+btn('Patient attended','attend(true)')+btn('Missed follow-up','attend(false)');
-  h+='<p id="err" class="u" role="alert"></p><h2>History</h2><ul>'+p.log.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>'+btn('Register another','pick(-1)')+btn('Delete record','ask()')+'<div id="del"></div></div>';
- }
- $('act').innerHTML=h;
- $('list').innerHTML=P.length?P.map(function(p,i){return '<div class="box"><b>'+esc(p.name)+'</b><p class="'+(p.level==='Urgent'?'u':p.level==='Abnormal'?'a':'m')+'">'+(p.level||'Not screened')+': '+p.status+'</p>'+btn('Open record','pick('+i+')')+'</div>'}).join(''):'<p class="m">No patients yet. Register one above.</p>';
+function rows(list,empty){return list.length?list.map(function(p){
+ var last=p.due&&/Follow|Outreach/.test(p.status)?p.due:(p.log[p.log.length-1]||'').split(':')[0];
+ return btn('<span class="av">'+esc(p.name.charAt(0).toUpperCase())+'</span><span class="grow"><b>'+esc(p.name)+'</b><div class="'+(p.level==='Urgent'?'u':p.level==='Abnormal'?'a':'')+'">'+(p.level?p.level+': ':'')+p.status+'</div></span><small>'+last+'</small>','openRec('+p.id+')','row')}).join(''):'<p class="m pad">'+empty+'</p>'}
+function matches(){return rows(P.filter(function(p){return (filter==='All'||(p.level||'Not screened')===filter)&&p.name.toLowerCase().indexOf(query.toLowerCase())>-1}),'No patients to show. Tap + to register one.')}
+
+function menu(){document.body.classList.toggle('open')}
+function body(){
+ var p=P[cur];
+ if(view==='about')return '<div class="pad"><h2>About E-LOOP</h2><p>A demonstration register for screening, referral and follow-up in primary health care. Use fictional patients only. Thresholds are examples, not a clinical protocol.</p></div>';
+ if(view==='patients')return '<div class="pad"><input id="q" placeholder="Search patients" value="'+esc(query)+'" oninput="query=this.value;$(\'list\').innerHTML=matches()"></div><div class="chips">'+['All','Urgent','Abnormal','Normal','Not screened'].map(function(f){return btn(f,"filter='"+f+"';render()",f===filter?'on':'')}).join('')+'</div><div id="list">'+matches()+'</div>';
+ if(view==='follow')return rows(P.filter(function(x){return /Follow|Outreach/.test(x.status)}).sort(function(a,b){return (b.status==='Outreach needed')-(a.status==='Outreach needed')}),'No follow-ups waiting.');
+ if(view==='ref')return rows(P.filter(function(x){return /referral|Referral/.test(x.status)}),'No open referrals.');
+ if(view==='new')return '<div class="pad"><h2>Register a patient</h2>'+field('nm','Name (fictional)','text')+field('age','Age')+'<label>Facility<select id="fac"><option>Community clinic</option><option>Union health centre</option><option>Upazila Health Complex</option></select></label>'+btn('Register patient','reg()')+'<p id="err" class="u" role="alert"></p></div>';
+ if(view==='you')return '<div class="me"><div class="av">'+esc((user||'G').charAt(0).toUpperCase())+'</div><h2>'+esc(user||'Guest')+'</h2></div><div class="pad set"><p>Theme</p>'+btn((light?'':'✓ ')+'Dark','setMode(false)')+btn((light?'✓ ':'')+'Light','setMode(true)')+
+  '<p>Sound</p>'+btn(snd?'On':'Off','toggleSound()')+'<p>Text size</p>'+[25,50,75,100].map(function(v){return btn((v===size?'✓ ':'')+v+'%','setSize('+v+')')}).join('')+
+  '<p>Colour gradient</p>'+T.map(function(t,i){return '<button class="sw" aria-label="Colour '+(i+1)+'" style="background:'+grad(t)+';color:'+(t[3]||'#fff')+'" onclick="setTone('+i+')">'+(String(i)===tone?'✓':'')+'</button>'}).join('')+
+  '<label>Your own colour<input id="hue" type="range" max="359" value="'+(tone.charAt(0)==='h'?tone.slice(1):200)+'" oninput="slide(this.value)" onchange="render()"></label><p>Account</p>'+btn('Log out','logout()')+'</div>';
+ var h='<div class="pad"><h2>'+esc(p.name)+', '+esc(p.age)+' years</h2><p class="m">EL-'+p.id+', '+p.fac+'</p><p><b>Next step:</b> '+p.status+'</p>';
+ if(p.status==='Screening')h+=field('sbp','Systolic blood pressure (mmHg)')+field('dbp','Diastolic blood pressure (mmHg)')+field('glu','Random blood glucose (mmol/L)')+(p.fac!=='Community clinic'?field('hb','Haemoglobin (g/dL), if done'):'')+check('preg','Pregnant')+check('pro','Urine protein positive')+check('dan','Danger signs present')+btn('Save results','screen()');
+ if(p.status==='Clinical assessment')h+=btn('Manage here','manage()');
+ if(p.status==='Clinical assessment'||p.status==='Urgent referral')h+='<label>Referral centre<select id="ref">'+opts()+'</select></label>'+btn('Refer','refer()');
+ if(p.status==='Referral pending')h+=(p.ref?'<p>Referred to '+esc(p.ref)+'</p>':'')+field('out','Outcome at receiving facility','text')+btn('Record outcome','outcome()');
+ if(p.status==='Follow-up due'||p.status==='Outreach needed')h+='<p>Due '+p.due+'</p>'+btn('Patient attended','attend(true)')+btn('Missed follow-up','attend(false)');
+ return h+'<p id="err" class="u" role="alert"></p><h3>History</h3><ul>'+p.log.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>'+btn('Delete record','ask()')+'<div id="del"></div></div>';
 }
-function pick(i){cur=i;show();scrollTo(0,0)}
-function reg(){
- var n=$('nm').value.trim(),a=$('age').value;
+function render(){apply();var sub=view==='rec'||view==='new';
+ document.querySelector('main').innerHTML='<header>'+btn('☰','menu()','ic')+(view!=='patients'?btn('‹','goBack()','ic'):'')+'<button id="home" onclick="go(\'patients\',true)">E-LOOP</button>'+btn(light?'☾︎':'☀︎','setMode()','ic')+btn('⚙︎',"go('you')",'ic')+'</header>'+body();
+ $('nav').innerHTML=Object.keys(TABS).map(function(k){return btn('<span>'+TABS[k][0]+'</span>'+TABS[k][1],"go('"+k+"')",k===tab?'on':'')}).join('');
+ $('side').innerHTML='<h1>E-LOOP</h1>'+[['patients',I('home'),'Home'],['new',I('plus'),'New patient'],['follow',I('clock'),'Follow-ups'],['ref',I('hosp'),'Referrals'],['you',I('sliders'),'Settings'],['about',I('info'),'About']].map(function(x){return btn('<span>'+x[1]+'</span>'+x[2],"go('"+x[0]+"')",x[0]===view?'on':'')}).join('')+btn('<span>'+I('out')+'</span>Log out','logout()')+'<p>Made by Dr El</p>';
+ $('nav').style.display=sub?'none':'flex';$('fab').style.display=view==='patients'?'block':'none'}
+
+function still(){return matchMedia('(prefers-reduced-motion:reduce)').matches}
+function go(v,back){var m=document.querySelector('main'),y=window.scrollY,same=v===view,old=!same&&m.cloneNode(true);
+ if(document.body.classList)document.body.classList.remove('open');
+ view=v;if(TABS[v])tab=v;render();if(same)return;scrollTo(0,0);
+ if(!m.animate||still())return;
+ old.style.cssText='position:fixed;left:0;right:0;top:'+(-y)+'px;margin:auto;pointer-events:none;z-index:'+(back?3:0);
+ document.body.appendChild(old);m.style.cssText='position:relative;z-index:'+(back?1:2);
+ var o={duration:380,easing:'cubic-bezier(.32,.72,0,1)'};
+ m.animate([{transform:'translateX('+(back?'-30%':'100%')+')'},{transform:'none'}],o);
+ old.animate([{transform:'none'},{transform:'translateX('+(back?'100%':'-30%')+')'}],o).onfinish=function(){old.remove();m.style.cssText=''}}
+function goBack(){if(window.history&&history.state)history.back();else go('patients',true)}
+var popping=false,show=go;
+function entry(){return {v:view,id:P[cur]?P[cur].id:0}}
+go=function(v,back){var from=view;show(v,back);
+ if(popping||v===from||!window.history)return;
+ try{history[v==='rec'&&from==='new'?'replaceState':'pushState'](entry(),'')}catch(e){}};
+if(window.addEventListener)window.addEventListener('popstate',function(e){
+ if($('login').style.display!=='none')return;
+ if(document.body.classList.contains('open')){menu();history.pushState(entry(),'');return}
+ var s=e.state||{v:'patients'},v=s.v;
+ if(v==='rec'){var i=P.findIndex(function(p){return p.id===s.id});if(i<0)v='patients';else cur=i}
+ popping=true;go(v,true);popping=false});
+function toast(t){var e=$('toast');e.textContent=t;if(e.animate)e.animate([{opacity:0},{opacity:1,offset:.1},{opacity:1,offset:.85},{opacity:0}],2000)}
+function openRec(id){cur=P.findIndex(function(p){return p.id===id});go('rec')}
+function step(){save();render();scrollTo(0,0);toast(P[cur].status);
+ var m=document.querySelector('main');if(m.animate&&!still())m.animate([{transform:'translateX(100%)'},{transform:'none'}],{duration:380,easing:'cubic-bezier(.32,.72,0,1)'})}
+
+function reg(){var n=$('nm').value.trim(),a=$('age').value;
  if(!n||a===''){$('err').textContent='Enter a name and age.';return}
- P.push({id:P.reduce(function(m,x){return Math.max(m,x.id)},0)+1,name:n,age:a,fac:$('fac').value,status:'Screening',log:[]});cur=P.length-1;log(P[cur],'Registered');save();show();
-}
+ var p={id:P.reduce(function(m,x){return Math.max(m,x.id)},0)+1,name:n,age:a,fac:$('fac').value,status:'Screening',log:[]};
+ log(p,'Registered');P.push(p);cur=P.length-1;save();go('rec');toast(p.status)}
 function follow(p,days){var d=new Date();d.setDate(d.getDate()+days);p.due=d.toLocaleDateString('en-GB');p.status='Follow-up due'}
 function screen(){
  var p=P[cur],s=+$('sbp').value,d=+$('dbp').value,g=+$('glu').value,hb=$('hb')?+$('hb').value:0;
@@ -83,22 +167,49 @@ function screen(){
  if(urgent){p.status='Urgent referral';log(p,'Immediate referral needed')}
  else if(abn)p.status='Clinical assessment';
  else{log(p,'Health education given');follow(p,180)}
- save();show();
-}
-function manage(){var p=P[cur];log(p,'Initial management at this facility');follow(p,14);save();show()}
-function refer(){var p=P[cur];p.ref=$('ref').value;p.status='Referral pending';log(p,'Referred to '+p.ref);save();show()}
-function opts(){var R='Dhaka|Sir Salimullah|Shaheed Suhrawardy|Mugda|Shaheed Tajuddin Ahmad|Faridpur|Gopalganj|Manikganj|Tangail|Shahid Syed Nazrul Islam|Chattogram|Cumilla|Cox\'s Bazar|Noakhali|Rangamati|Chandpur|Rajshahi|Shaheed Ziaur Rahman|Pabna|Sirajganj|Naogaon|Khulna|Jashore|Kushtia|Satkhira|Magura|Rangpur|Dinajpur|Nilphamari|Mymensingh|Jamalpur|Netrokona|Sylhet MAG Osmani|Sunamganj|Habiganj|Sher-e-Bangla|Patuakhali'.split('|');
- return R.map(function(x){return '<option>'+x+' Medical College</option>'}).join('')}
-function ask(){$('del').innerHTML='<p class="u">Delete this record permanently?</p>'+btn('Yes, delete','removeRec()')+btn('Cancel','show()')}
-function removeRec(){P.splice(cur,1);cur=-1;save();show()}
-function outcome(){var p=P[cur],o=$('out').value.trim();if(!o){$('err').textContent='Enter the outcome.';return}log(p,'Referral completed: '+o);follow(p,14);save();show()}
+ step()}
+function manage(){var p=P[cur];log(p,'Initial management at this facility');follow(p,14);step()}
+function refer(){var p=P[cur];p.ref=$('ref').value;p.status='Referral pending';log(p,'Referred to '+p.ref);step()}
+function outcome(){var p=P[cur],o=$('out').value.trim();if(!o){$('err').textContent='Enter the outcome.';return}log(p,'Referral completed: '+o);follow(p,14);step()}
 function attend(yes){var p=P[cur];
  if(yes){log(p,'Attended follow-up, reassess');p.status='Screening'}
  else{log(p,'Missed follow-up, community health worker to contact');p.status='Outreach needed'}
- save();show();
-}
-P.forEach(function(p,i){p.id=p.id||i+1});
-cur=-1;show();
+ step()}
+function opts(){return 'Dhaka|Sir Salimullah|Shaheed Suhrawardy|Mugda|Shaheed Tajuddin Ahmad|Faridpur|Gopalganj|Manikganj|Tangail|Shahid Syed Nazrul Islam|Chattogram|Cumilla|Cox\'s Bazar|Noakhali|Rangamati|Chandpur|Rajshahi|Shaheed Ziaur Rahman|Pabna|Sirajganj|Naogaon|Khulna|Jashore|Kushtia|Satkhira|Magura|Rangpur|Dinajpur|Nilphamari|Mymensingh|Jamalpur|Netrokona|Sylhet MAG Osmani|Sunamganj|Habiganj|Sher-e-Bangla|Patuakhali'.split('|').map(function(x){return '<option>'+x+' Medical College</option>'}).join('')}
+function ask(){$('del').innerHTML='<p class="u">Delete this record permanently?</p>'+btn('Yes, delete','removeRec()')+btn('Cancel','render()')}
+function removeRec(){P.splice(cur,1);cur=-1;save();go(tab,true)}
+
+function setMode(v){light=v===undefined?!light:v;keep('eloop-mode',light?'light':'dark');
+ if(view==='rec'||view==='new')apply();else render()}
+function setTone(i){tone=String(i);keep('eloop-color',tone);render()}
+function slide(h){tone='h'+h;keep('eloop-color',tone);apply()}
+function setSize(v){size=v;keep('eloop-scale',v);render()}
+function toggleSound(){snd=!snd;keep('eloop-sound',snd?'on':'off');render()}
+var ac;
+function pop(){if(!snd)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+ var o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;
+ o.frequency.setValueAtTime(420,t);o.frequency.exponentialRampToValueAtTime(880,t+.08);
+ g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.12);
+ o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.13)}catch(e){}}
+if(document.addEventListener)document.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;pop();
+ if(b.animate&&b.id!=='fab'&&!b.closest('#nav,#side,header')&&!still())b.animate([{transform:'scale(.9)'},{transform:'scale(1.05)'},{transform:'none'}],{duration:250});
+ if(navigator.vibrate)navigator.vibrate(10)},true);
+
+function enter(n){user=n;store=n?'eloop-u-'+n.toLowerCase():'eloop';
+ try{sessionStorage.setItem('eloop-user',n)}catch(e){}
+ try{P=JSON.parse(get(store,'[]'))||[]}catch(e){P=[]}
+ P.forEach(function(p,i){p.id=p.id||i+1});
+ $('login').style.display='none';view=tab='patients';filter='All';query='';render()}
+async function login(){var n=$('who').value.trim().replace(/\s+/g,' '),w=$('pw').value,err=$('lerr');
+ if(!n||w.length<4){err.textContent='Enter your name and a password of at least 4 characters.';return}
+ try{var k='eloop-pw-'+n.toLowerCase(),b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(n.toLowerCase()+'|'+w)),h=Array.from(new Uint8Array(b)).join('.'),old=localStorage.getItem(k);
+  if(old===null)localStorage.setItem(k,h);else if(old!==h){err.textContent='Wrong password.';return}
+ }catch(e){err.textContent='Log in is not available in this browser. Continue as guest.';return}
+ err.textContent='';$('pw').value='';enter(n)}
+function logout(){if(document.body.classList)document.body.classList.remove('open');try{sessionStorage.removeItem('eloop-user')}catch(e){}P=[];$('who').value='';$('pw').value='';$('login').style.display='block'}
+apply();
+var seen=null;try{seen=sessionStorage.getItem('eloop-user')}catch(e){}
+if(seen!==null)enter(seen);
 </script>
 </body>
 </html>
